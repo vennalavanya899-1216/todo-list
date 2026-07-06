@@ -1,0 +1,807 @@
+/* Reset & Core Design System */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+:root[data-theme="dark"] {
+    --bg-primary: hsl(222, 47%, 11%);
+    --bg-app: hsl(223, 47%, 7%);
+    --bg-card: hsla(222, 47%, 16%, 0.65);
+    --bg-input: hsla(222, 47%, 20%, 0.8);
+    --border-color: hsla(222, 47%, 25%, 0.5);
+    --border-focus: hsl(250, 95%, 70%);
+    --text-primary: hsl(210, 40%, 98%);
+    --text-secondary: hsl(215, 20%, 65%);
+    --text-muted: hsl(215, 16%, 47%);
+    
+    --accent-color: hsl(250, 95%, 68%);
+    --accent-hover: hsl(250, 95%, 75%);
+    --accent-gradient: linear-gradient(135deg, hsl(250, 95%, 68%), hsl(280, 85%, 60%));
+    --accent-light: hsla(250, 95%, 68%, 0.15);
+    
+    --success-color: hsl(142, 70%, 45%);
+    --success-light: hsla(142, 70%, 45%, 0.15);
+    
+    --danger-color: hsl(350, 80%, 55%);
+    --danger-hover: hsl(350, 80%, 65%);
+    --danger-light: hsla(350, 80%, 55%, 0.15);
+    
+    --shadow-main: 0 12px 40px 0 rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 4px 12px 0 rgba(0, 0, 0, 0.15);
+    --backdrop-blur: blur(16px);
+}
+
+:root[data-theme="light"] {
+    --bg-primary: hsl(220, 30%, 96%);
+    --bg-app: hsl(220, 30%, 99%);
+    --bg-card: hsla(0, 0%, 100%, 0.8);
+    --bg-input: hsl(0, 0%, 100%);
+    --border-color: hsl(220, 20%, 88%);
+    --border-focus: hsl(250, 85%, 60%);
+    --text-primary: hsl(222, 47%, 12%);
+    --text-secondary: hsl(215, 25%, 35%);
+    --text-muted: hsl(215, 16%, 57%);
+    
+    --accent-color: hsl(250, 85%, 58%);
+    --accent-hover: hsl(250, 85%, 64%);
+    --accent-gradient: linear-gradient(135deg, hsl(250, 85%, 58%), hsl(280, 75%, 52%));
+    --accent-light: hsla(250, 85%, 58%, 0.08);
+    
+    --success-color: hsl(142, 65%, 38%);
+    --success-light: hsla(142, 65%, 38%, 0.08);
+    
+    --danger-color: hsl(350, 70%, 50%);
+    --danger-hover: hsl(350, 70%, 58%);
+    --danger-light: hsla(350, 70%, 50%, 0.08);
+    
+    --shadow-main: 0 12px 40px 0 rgba(31, 38, 135, 0.06);
+    --shadow-sm: 0 4px 12px 0 rgba(31, 38, 135, 0.03);
+    --backdrop-blur: blur(16px);
+}
+
+body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* App Container */
+.app-container {
+    width: 100%;
+    max-width: 580px;
+    background: var(--bg-card);
+    backdrop-filter: var(--backdrop-blur);
+    -webkit-backdrop-filter: var(--backdrop-blur);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: var(--shadow-main);
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* Header & Date/Clock */
+.app-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.time-display {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-primary);
+}
+
+.date-display {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Icon Buttons */
+.btn-icon {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-primary);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-icon:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-focus);
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+}
+
+/* Toggle transitions for sun/moon icons */
+[data-theme="dark"] .sun-icon {
+    transform: rotate(0) scale(1);
+    opacity: 1;
+}
+[data-theme="dark"] .moon-icon {
+    transform: rotate(90deg) scale(0);
+    opacity: 0;
+}
+[data-theme="light"] .sun-icon {
+    transform: rotate(-90deg) scale(0);
+    opacity: 0;
+}
+[data-theme="light"] .moon-icon {
+    transform: rotate(0) scale(1);
+    opacity: 1;
+}
+
+/* Brand Section */
+.brand-section {
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+.brand-section h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-top: 4px;
+}
+
+/* Stats Dashboard */
+.stats-dashboard {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    background: var(--bg-input);
+    padding: 16px;
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 5px;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+}
+
+.stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Colors for stats dynamic states */
+.completed-card .stat-value {
+    color: var(--success-color);
+}
+
+.pending-card .stat-value {
+    color: var(--accent-color);
+}
+
+/* Progress bar */
+.progress-bar-container {
+    grid-column: span 3;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.progress-track {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-card);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--accent-gradient);
+    border-radius: 10px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Search and Filters Section */
+.controls-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.search-box {
+    position: relative;
+    width: 100%;
+}
+
+.search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 12px 12px 12px 42px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    background: var(--bg-input);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.filter-tab {
+    flex: 1;
+    padding: 8px 12px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+}
+
+.filter-tab:hover {
+    color: var(--text-primary);
+}
+
+.filter-tab.active {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+}
+
+/* Add Task Input Section */
+.input-section {
+    position: relative;
+}
+
+.todo-form {
+    display: flex;
+    gap: 10px;
+}
+
+.input-wrapper {
+    flex: 1;
+    position: relative;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    outline: none;
+}
+
+.input-wrapper input:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+.validation-message {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--danger-color);
+    opacity: 0;
+    transform: translateY(-5px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.input-wrapper.error .validation-message {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.input-wrapper.error input {
+    border-color: var(--danger-color);
+    box-shadow: 0 0 0 3px var(--danger-light);
+}
+
+.btn-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent-gradient);
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-add:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px 0 hsla(250, 95%, 68%, 0.35);
+}
+
+.btn-add-icon {
+    width: 18px;
+    height: 18px;
+}
+
+/* Task List Area */
+.list-container {
+    min-height: 120px;
+    position: relative;
+}
+
+.todo-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Empty State styling */
+.empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 30px 10px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.empty-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 4px;
+    stroke: var(--text-muted);
+}
+
+.empty-title {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+}
+
+.empty-desc {
+    font-size: 0.85rem;
+}
+
+/* Individual Task Item Card */
+.todo-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    padding: 14px 16px;
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    animation: slideIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.todo-item.deleting {
+    animation: fadeScaleOut 0.25s ease forwards;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes fadeScaleOut {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.92);
+        margin-bottom: -60px; /* Collapse gap space smoothly */
+        padding-top: 0;
+        padding-bottom: 0;
+        border-top-width: 0;
+        border-bottom-width: 0;
+        height: 0;
+    }
+}
+
+/* Checkbox design */
+.checkbox-container {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    width: 22px;
+    height: 22px;
+}
+
+.checkbox-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 22px;
+    width: 22px;
+    background-color: transparent;
+    border: 2px solid var(--text-muted);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.checkbox-container:hover input ~ .checkmark {
+    border-color: var(--accent-color);
+    background-color: var(--accent-light);
+}
+
+.checkbox-container input:checked ~ .checkmark {
+    background-color: var(--success-color);
+    border-color: var(--success-color);
+}
+
+.checkmark svg {
+    width: 14px;
+    height: 14px;
+    stroke: white;
+    stroke-width: 3.5px;
+    fill: none;
+    opacity: 0;
+    transform: scale(0.6) rotate(-15deg);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+}
+
+.checkbox-container input:checked ~ .checkmark svg {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+}
+
+/* Task details text styling */
+.todo-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0; /* Ensures overflow text ellipsis works */
+}
+
+.todo-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    word-break: break-word;
+    position: relative;
+}
+
+/* Strikethrough effect */
+.todo-item.completed .todo-text {
+    color: var(--text-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--success-color);
+    text-decoration-thickness: 2px;
+}
+
+.todo-time-tag {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Edit Mode Text Box */
+.todo-edit-input {
+    width: 100%;
+    padding: 6px 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 6px;
+    border: 1px solid var(--border-focus);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    outline: none;
+}
+
+/* Task Actions (Edit/Delete) */
+.todo-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-item-action {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text-secondary);
+}
+
+.btn-item-action:hover {
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.btn-item-action.edit-btn:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-light);
+    background-color: var(--accent-light);
+}
+
+.btn-item-action.delete-btn:hover {
+    color: var(--danger-color);
+    border-color: var(--danger-light);
+    background-color: var(--danger-light);
+}
+
+.btn-item-action svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Footer Section / Clear All */
+.app-footer {
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 20px;
+    margin-top: 10px;
+}
+
+.btn-clear {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-clear:hover {
+    background: var(--danger-light);
+    color: var(--danger-color);
+    border-color: var(--danger-color);
+    transform: translateY(-1px);
+}
+
+.clear-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Custom Modal Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: var(--shadow-main);
+    transform: scale(0.9);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.active .modal {
+    transform: scale(1);
+}
+
+.modal h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+}
+
+.modal p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.modal-buttons button {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-secondary {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+    background: var(--bg-card);
+}
+
+.btn-danger {
+    background: var(--danger-color);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: var(--danger-hover);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 480px) {
+    body {
+        padding: 10px;
+    }
+    
+    .app-container {
+        padding: 20px;
+        gap: 18px;
+    }
+    
+    .brand-section h1 {
+        font-size: 2rem;
+    }
+    
+    .stats-dashboard {
+        padding: 12px;
+        gap: 8px;
+    }
+    
+    .stat-card {
+        padding: 8px 4px;
+    }
+    
+    .stat-value {
+        font-size: 1.15rem;
+    }
+    
+    .stat-label {
+        font-size: 0.65rem;
+    }
+    
+    .todo-form {
+        flex-direction: column;
+    }
+    
+    .btn-add {
+        padding: 14px;
+    }
+}

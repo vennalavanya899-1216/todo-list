@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Modern To-Do List</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <span id="live-time" class="time-display">--:--:--</span>
+                <span id="live-date" class="date-display">Date Loading...</span>
+            </div>
+            <button id="theme-toggle" class="btn-icon" aria-label="Toggle theme">
+                <!-- Sun Icon (shown in dark theme) -->
+                <svg class="icon sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                <!-- Moon Icon (shown in light theme) -->
+                <svg class="icon moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+        </header>
+
+        <!-- Brand Title -->
+        <div class="brand-section">
+            <h1>TaskFlow</h1>
+            <p class="subtitle">Streamline your daily agenda</p>
+        </div>
+
+        <!-- Dashboard / Counters -->
+        <section class="stats-dashboard">
+            <div class="stat-card">
+                <span class="stat-value" id="count-total">0</span>
+                <span class="stat-label">Total Tasks</span>
+            </div>
+            <div class="stat-card completed-card">
+                <span class="stat-value" id="count-completed">0</span>
+                <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-card pending-card">
+                <span class="stat-value" id="count-pending">0</span>
+                <span class="stat-label">Pending</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-info">
+                    <span>Completion Rate</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search and Filters -->
+        <section class="controls-section">
+            <div class="search-box">
+                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="search-input" placeholder="Search tasks..." aria-label="Search tasks">
+            </div>
+            
+            <div class="filters">
+                <button class="filter-tab active" data-filter="all">All</button>
+                <button class="filter-tab" data-filter="pending">Pending</button>
+                <button class="filter-tab" data-filter="completed">Completed</button>
+            </div>
+        </section>
+
+        <!-- Add Task Form -->
+        <section class="input-section">
+            <form id="todo-form" class="todo-form">
+                <div class="input-wrapper">
+                    <input type="text" id="todo-input" placeholder="What needs to be done?" autocomplete="off" aria-label="New task input">
+                    <div id="validation-msg" class="validation-message" aria-live="polite">Please enter a task!</div>
+                </div>
+                <button type="submit" class="btn-add">
+                    <svg class="btn-add-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>
+                    <span>Add Task</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- Task List Area -->
+        <main class="list-container">
+            <ul id="todo-list" class="todo-list">
+                <!-- Dynamically injected via script.js -->
+            </ul>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state">
+                <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                <p class="empty-title">All clean!</p>
+                <p class="empty-desc">No tasks matched your criteria.</p>
+            </div>
+        </main>
+
+        <!-- Footer / Bulk Actions -->
+        <footer class="app-footer">
+            <button id="clear-all-btn" class="btn-clear">
+                <svg class="clear-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2M10 11v6M14 11v6"/></svg>
+                <span>Clear All Tasks</span>
+            </button>
+        </footer>
+    </div>
+
+    <!-- Confirm Modal for Clear All -->
+    <div id="confirm-modal" class="modal-overlay">
+        <div class="modal">
+            <h3>Clear All Tasks?</h3>
+            <p>This will permanently delete all tasks in your list. This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button id="cancel-clear-btn" class="btn-secondary">Cancel</button>
+                <button id="confirm-clear-btn" class="btn-danger">Yes, Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
